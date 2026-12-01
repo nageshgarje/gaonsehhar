@@ -7,11 +7,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
+import com.gaonsehhar.billing.PhoneNumbers;
 import org.springframework.stereotype.Component;
 
 @Component
-@ConditionalOnProperty(name="app.notifications.sms.enabled", havingValue="true")
+@ConditionalOnExpression("${app.notifications.sms.enabled:false} and '${app.notifications.sms.provider:textbelt}'=='textbelt'")
 public class TextbeltSmsSender implements NotificationSender {
   private final ObjectMapper mapper;
   private final String apiKey;
@@ -28,7 +29,7 @@ public class TextbeltSmsSender implements NotificationSender {
   @Override
   public NotificationResult send(NotificationMessage message) {
     try {
-      String body=mapper.writeValueAsString(new SmsRequest(message.recipient(),message.message(),apiKey.isBlank() ? "textbelt" : apiKey));
+      String body=mapper.writeValueAsString(new SmsRequest(PhoneNumbers.e164(message.recipient()),message.message(),apiKey.isBlank() ? "textbelt" : apiKey));
       HttpRequest request=HttpRequest.newBuilder(URI.create("https://textbelt.com/text"))
         .header("Content-Type","application/json")
         .POST(HttpRequest.BodyPublishers.ofString(body))

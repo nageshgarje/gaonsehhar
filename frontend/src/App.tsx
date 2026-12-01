@@ -9,6 +9,7 @@ import CartPage from './pages/CartPage'
 import OrdersPage from './pages/OrdersPage'
 import FarmerPage from './pages/FarmerPage'
 import AdminPage from './pages/AdminPage'
+import BillPage from './pages/BillPage'
 
 export type AddToCart=(product:Product,packKg?:number,count?:number)=>void
 const loadCart=():CartItem[]=>{try{return JSON.parse(localStorage.getItem('cart')||'[]')}catch{return []}}
@@ -53,6 +54,7 @@ export default function App(){
    <Route path="/products/:id" element={<ProductPage addToCart={addToCart}/>}/>
    <Route path="/cart" element={<CartPage cart={cart} changeQty={changeQty} clear={()=>setCart([])}/>}/>
    <Route path="/orders" element={user?<OrdersPage/>:<Navigate to="/login"/>}/>
+   <Route path="/orders/:id/bill" element={user?<BillPage/>:<Navigate to="/login"/>}/>
    <Route path="/farmer" element={user?.role==='SELLER'?<FarmerPage/>:<Navigate to="/"/>}/>
    <Route path="/admin" element={user?.role==='ADMIN'?<AdminPage/>:<Navigate to="/"/>}/>
    <Route path="/login" element={user?<Navigate to="/"/>:<AuthPage onAuth={saved}/>}/>

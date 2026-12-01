@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { myOrders } from '../api'
 import type { Order } from '../types'
 export default function OrdersPage(){
@@ -12,7 +13,7 @@ export default function OrdersPage(){
   const current=Math.max(stage(o.status),0)
   return <article className="order-card" key={o.id}>
    <div className="order-summary"><div><small>ORDER #{o.id}</small><strong>{o.status}</strong></div><span>{o.items.map(i=>`${i.quantity} × ${i.productName}`).join(', ')}</span><small>{o.paymentMethod==='COD'?'Cash on delivery':o.paymentMethod} · {o.paymentStatus}</small><b>₹{o.total}</b></div>
-   <div className="delivery-details"><b>Delivery address</b><span>{o.deliveryName} · {o.deliveryPhone}</span><span>{o.deliveryAddress}</span></div>
+   <div className="delivery-details"><b>Delivery address</b><span>{o.deliveryName} · {o.deliveryPhone}</span><span>{o.deliveryAddress}</span><Link className="bill-link" to={`/orders/${o.id}/bill`}>🧾 View bill</Link></div>
    <ol className="tracking">{['Placed','Confirmed','Shipped','Delivered'].map((label,index)=><li className={index<=current?'complete':''} key={label}><span>{index<=current?'✓':index+1}</span>{label}</li>)}</ol>
   </article>
  })}</div></div>

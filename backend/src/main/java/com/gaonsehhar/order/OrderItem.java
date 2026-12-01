@@ -16,5 +16,6 @@ public class OrderItem {
  @Column(name="product_name",nullable=false) private String productName;
  protected OrderItem(){}
  public OrderItem(Product product,Integer quantity){this.product=product;this.seller=product.getSeller();this.quantity=quantity;this.unitPrice=product.getPrice();this.productName=product.getName();}
- void setOrder(Order order){this.order=order;} public Long getId(){return id;} public Product getProduct(){return product;} public Integer getQuantity(){return quantity;} public BigDecimal getUnitPrice(){return unitPrice;} public String getProductName(){return productName;}
+ void setOrder(Order order){this.order=order;} public Long getId(){return id;} public Product getProduct(){return product;} public Integer getQuantity(){return quantity;} public BigDecimal getUnitPrice(){return unitPrice;} public String getProductName(){return productName;} public User getSeller(){return seller;} public Order getOrder(){return order;}
+ public BigDecimal getAmount(){return unitPrice.multiply(BigDecimal.valueOf(quantity));}
 }

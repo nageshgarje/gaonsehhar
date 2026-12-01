@@ -39,16 +39,31 @@ spring.kafka:
     value-serializer: org.apache.kafka.common.serialization.StringSerializer
 app:
   notifications:
+    # When set, every bill and stock reminder is sent to this number instead of real customers/sellers.
+    test-phone: ${NOTIFICATION_TEST_PHONE:}
     log:
       enabled: ${NOTIFICATION_LOG_ENABLED:true}
     sms:
       enabled: ${SMS_NOTIFICATION_ENABLED:false}
-      api-key: ${TEXTBELT_API_KEY:}
+      # textbelt | fast2sms (fast2sms delivers to Indian numbers)
+      provider: ${SMS_PROVIDER:textbelt}
+      api-key: ${SMS_API_KEY:${TEXTBELT_API_KEY:}}
     whatsapp:
       enabled: ${WHATSAPP_NOTIFICATION_ENABLED:false}
       access-token: ${WHATSAPP_ACCESS_TOKEN:}
       phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
       api-version: ${WHATSAPP_API_VERSION:v22.0}
+  revenue:
+    # Share of each sale the marketplace keeps (deducted from the seller's payout).
+    commission-percent: ${COMMISSION_PERCENT:5}
+    # Delivery fee the buyer pays on orders below the free-delivery threshold (INR).
+    delivery-fee: ${DELIVERY_FEE:40}
+    free-delivery-above: ${FREE_DELIVERY_ABOVE:999}
+  alerts:
+    low-stock-threshold: ${LOW_STOCK_THRESHOLD:20}
+    admin-phone: ${ADMIN_ALERT_PHONE:}
+    # Daily low-stock reminder, Asia/Kolkata time (default 9:00 AM)
+    low-stock-cron: ${LOW_STOCK_CRON:0 0 9 * * *}
   kafka:
     enabled: ${KAFKA_ENABLED:false}
   jwt:

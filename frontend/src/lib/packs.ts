@@ -24,7 +24,8 @@ export const lineTotal = (item: CartItem) => packPrice(item.product.price, item.
 /** Quantity sent to the API, expressed in the product's stock unit (kg for weighed goods). */
 export const unitsOrdered = (item: CartItem) => (item.packKg ?? 1) * item.quantity
 
-export const formatINR = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+export const formatINR = (value: number) =>
+  `₹${value.toLocaleString('en-IN', { minimumFractionDigits: Number.isInteger(value) ? 0 : 2, maximumFractionDigits: 2 })}`
 
 /** Combine basket lines into one API line per product (backend validates stock per product). */
 export const toOrderLines = (cart: CartItem[]) => {

@@ -23,7 +23,7 @@ public class SecurityConfig {
   public SecurityConfig(JwtAuthFilter jwtFilter) { this.jwtFilter=jwtFilter; }
   @Bean SecurityFilterChain security(HttpSecurity http) throws Exception {
     http.csrf(csrf -> csrf.disable()).cors(cors -> {}).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-      .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/**", "/api/v1/auth/**", "/actuator/health").permitAll().requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**", "/api/v1/products", "/api/v1/products/**").permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll().anyRequest().authenticated())
+      .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/**", "/api/v1/auth/**", "/actuator/health").permitAll().requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**", "/api/v1/products", "/api/v1/products/**", "/api/pricing", "/api/v1/pricing").permitAll().requestMatchers(HttpMethod.OPTIONS,"/**").permitAll().anyRequest().authenticated())
       .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }

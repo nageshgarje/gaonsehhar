@@ -32,6 +32,12 @@ public class AdminProductController {
     return service.patch(id, request);
   }
 
+  /** Featured listings are shown first in the marketplace with a badge — sold to sellers as a paid promotion. */
+  @PatchMapping("/{id}/featured")
+  public ProductResponse feature(@PathVariable Long id, @Valid @RequestBody FeatureRequest request) {
+    return service.setFeatured(id, request.featured());
+  }
+
   @DeleteMapping("/{id}")
   @ResponseStatus(HttpStatus.NO_CONTENT)
   public void delete(@PathVariable Long id) { service.deleteByAdmin(id); }

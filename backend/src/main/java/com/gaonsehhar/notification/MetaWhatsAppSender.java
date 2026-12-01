@@ -37,7 +37,7 @@ public class MetaWhatsAppSender implements NotificationSender {
       return NotificationResult.failed("WhatsApp credentials are not configured");
     try {
       String body=mapper.writeValueAsString(new WhatsAppRequest("text",
-        new Text(message.message()), message.recipient(), false));
+        new Text(message.message()), whatsappNumber(message.recipient()), false));
       HttpRequest request=HttpRequest.newBuilder(
           URI.create("https://graph.facebook.com/"+apiVersion+"/"+phoneNumberId+"/messages"))
         .header("Authorization","Bearer "+accessToken)
@@ -52,6 +52,10 @@ public class MetaWhatsAppSender implements NotificationSender {
     } catch(Exception exception) {
       return NotificationResult.failed(exception.getMessage());
     }
+  }
+  private static String whatsappNumber(String raw) {
+    String n=com.gaonsehhar.billing.PhoneNumbers.normalize(raw);
+    return n==null ? raw : "91"+n;
   }
   private record WhatsAppRequest(String messaging_product, Text text, String to, boolean preview_url){}
   private record Text(String body){}

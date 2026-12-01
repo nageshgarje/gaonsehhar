@@ -17,4 +17,5 @@ public interface ProductServiceContract {
   ProductResponse patch(Long id, PatchProductRequest request);
   void deleteByAdmin(Long id);
   void delete(Long id, User seller);
+  com.gaonsehhar.product.ProductDtos.ProductResponse setFeatured(Long id, boolean featured);
 }
