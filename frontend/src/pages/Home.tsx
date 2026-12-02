@@ -15,11 +15,12 @@ function ProductCard({p,addToCart}:{p:Product,addToCart:AddToCart}){
  const [pack,setPack]=useState<number|undefined>(defaultPack(p))
  const weighed=isWeighed(p)
  const outOfStock=!p.stock||(weighed&&!pack)
- return <article className="card">
+ return <article className={p.featured?'card is-featured':'card'}>
   <Link to={`/products/${p.id}`} className="visual">
    {p.imageUrl?<img loading="lazy" src={p.imageUrl} alt={p.name}/>:<span>🌾</span>}
    <b className="tag">{p.category}</b>
    {p.stock>0&&p.stock<20&&<b className="tag low">Only {p.stock} left</b>}
+   {p.featured&&<b className="tag featured">★ Featured</b>}
   </Link>
   <div className="card-body">
    <small className="origin">📍 {p.village} · {p.sellerName}</small>

@@ -297,3 +297,116 @@ footer{background:#1d3324;color:#c4d0c5;margin-top:20px}
  .sack.s1{width:96px;height:112px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Bill / invoice ---------- */
+.success-actions{display:flex;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.bill-link{justify-self:start;margin-top:8px;font-weight:700;color:var(--green);background:var(--green-soft);padding:7px 14px;border-radius:999px}
+.bill-link:hover{background:#d5e6d4}
+.bill-page{max-width:900px}
+.bill-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.bill-toolbar>div{display:flex;gap:10px}
+.bill-toolbar button{border-radius:999px;padding:11px 18px;display:inline-flex;gap:8px;align-items:center}
+.sms-status{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;margin-bottom:18px;background:#eef3fb;border:1px solid #d6e1f2}
+.sms-status>span{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#4a6fa5;color:#fff;font-weight:700}
+.sms-status div{display:grid}.sms-status small{color:var(--ink-2)}
+.sms-status.sent{background:var(--green-soft);border-color:#cfe0cd}.sms-status.sent>span{background:var(--green)}
+.sms-status.failed,.sms-status.skipped{background:var(--clay-soft);border-color:#f3cdb9}.sms-status.failed>span,.sms-status.skipped>span{background:var(--clay)}
+.invoice{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:40px;box-shadow:var(--shadow)}
+.invoice-head{display:flex;justify-content:space-between;gap:24px;padding-bottom:24px;border-bottom:2px solid var(--green)}
+.invoice-head>div:first-child{display:grid;gap:6px;align-content:start}
+.invoice-head small{color:var(--ink-3)}
+.invoice-meta{display:grid;justify-items:end;text-align:right;gap:2px}
+.invoice-meta h1{font-size:15px;font-family:'DM Sans';text-transform:uppercase;letter-spacing:.14em;color:var(--clay);margin:0 0 6px}
+.invoice-meta b{font-size:18px}
+.invoice-parties{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;padding:22px 0}
+.invoice-parties div{display:grid;gap:3px;align-content:start}
+.invoice-parties small{text-transform:uppercase;letter-spacing:.1em;font-size:10px;font-weight:700;color:var(--ink-3)}
+.invoice-parties span{color:var(--ink-2);font-size:14px}
+.pay-badge{justify-self:start;font-size:11px!important;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--surface-2)}
+.pay-badge.paid{background:var(--green-soft);color:var(--green)!important}
+.pay-badge.pending{background:#fff3d6;color:#8a6412!important}
+.pay-badge.failed{background:var(--clay-soft);color:var(--clay)!important}
+.invoice-table{width:100%;border-collapse:collapse;font-size:14px}
+.invoice-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);padding:10px 8px;background:var(--surface-2)}
+.invoice-table td{padding:12px 8px;border-bottom:1px solid var(--line)}
+.invoice-table th:last-child,.invoice-table td:last-child{text-align:right}
+.invoice-table td:first-child{color:var(--ink-3);width:32px}
+.invoice-totals{margin-left:auto;max-width:300px;padding-top:14px}
+.invoice-totals p{display:flex;justify-content:space-between;margin:8px 0;color:var(--ink-2)}
+.invoice-totals .grand{margin-top:12px;padding-top:12px;border-top:2px solid var(--ink);color:var(--ink);font-size:18px}
+.invoice-foot{margin-top:28px;padding-top:16px;border-top:1px dashed var(--line);text-align:center;color:var(--ink-3);font-size:13px}
+
+/* ---------- Admin low stock ---------- */
+.low-stock{background:var(--surface);border:1px solid #f1d3c1;border-left:4px solid var(--clay);border-radius:var(--radius);padding:22px 24px;margin-bottom:24px}
+.low-stock-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.low-stock-head h2{font-size:22px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.low-stock-head small{color:var(--ink-3)}
+.low-stock-head button{border-radius:999px;display:inline-flex;gap:8px;align-items:center}
+.low-stock .count{font-family:'DM Sans';font-size:13px;background:var(--clay);color:#fff;border-radius:999px;padding:2px 9px}
+.low-stock ul{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.low-stock li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2);border-radius:10px}
+.low-stock li div{display:grid}.low-stock li small{color:var(--ink-3);font-size:12px}
+.level{font-weight:700;color:#8a6412;background:#fff3d6;padding:4px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
+.level.critical{color:#fff;background:var(--clay)}
+.low-stock .ok{color:var(--green);font-weight:600;margin:14px 0 0}
+@media (max-width:720px){
+ .invoice{padding:22px 18px}
+ .invoice-head{flex-direction:column}.invoice-meta{justify-items:start;text-align:left}
+ .invoice-parties{grid-template-columns:1fr}
+ .invoice-table th:nth-child(4),.invoice-table td:nth-child(4){display:none}
+}
+@media print{
+ .site-header,footer,.no-print,.toast{display:none!important}
+ body,:root{background:#fff}
+ .dashboard{padding:0;min-height:0}
+ .invoice{border:0;box-shadow:none;padding:0}
+}
+
+/* ---------- Revenue: basket charges, featured listings, earnings ---------- */
+.charges{display:grid;gap:6px;margin:14px 0 4px;padding-top:12px;border-top:1px solid var(--line)}
+.charges p{display:flex;justify-content:space-between;margin:0;color:var(--ink-2);font-size:14px}
+.charges .free{color:var(--green)}
+.free-nudge{position:relative;margin-top:6px;padding:9px 12px 13px;border-radius:10px;background:var(--clay-soft);color:var(--ink-2);font-size:13px;overflow:hidden}
+.free-nudge b{color:var(--clay)}
+.free-nudge i{position:absolute;left:0;bottom:0;height:4px;background:var(--clay);border-radius:0 4px 4px 0;transition:width .3s}
+.free-nudge.done{background:var(--green-soft);color:var(--green);font-weight:700;padding-bottom:9px}
+.tag.featured{top:auto;bottom:12px;background:var(--gold);color:#4a3510;font-weight:700}
+.card.is-featured{border-color:var(--gold);box-shadow:0 0 0 2px #e8b45340}
+.period{display:inline-flex;gap:4px;background:var(--surface-2);border-radius:999px;padding:4px;align-self:center}
+.period button{background:transparent;color:var(--ink-2);border-radius:999px;padding:7px 14px;font-size:13px}
+.period button:hover:not(:disabled){background:var(--surface)}
+.period button.active{background:var(--green);color:#fff}
+.earnings{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+.earnings-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.earnings-head h2{font-size:26px;margin:4px 0}
+.earnings-head small,.hint,.muted{color:var(--ink-3)}
+.hint{display:block;font-size:12px;margin:-4px 0 8px}
+.earnings-stats{margin-bottom:18px}
+.stats span{color:var(--ink-3);font-size:12px;margin-top:4px}
+.stats .hero-stat{background:var(--green);border-color:var(--green)}
+.stats .hero-stat small,.stats .hero-stat span{color:#cfe2cf}
+.stats .hero-stat strong{color:#fff}
+.stats strong.fee{color:var(--clay)}
+.seller-table{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.seller-table table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+.seller-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);padding:10px 12px;background:var(--surface-2)}
+.seller-table td{padding:11px 12px;border-top:1px solid var(--line)}
+.seller-table .gain{color:var(--green);font-weight:700}
+.admin-products article{grid-template-columns:1fr 70px auto auto auto}
+.admin-products .feature{background:var(--surface-2);color:var(--ink-2)}
+.admin-products .feature.on{background:var(--gold);color:#4a3510}
+.admin-products .feature:hover:not(:disabled){background:#f4d8a8}
+@media (max-width:760px){
+ .welcome{flex-direction:column;gap:12px}
+ .admin-products article{grid-template-columns:1fr auto;row-gap:8px}
+}
+
+/* ---------- Online payments (Razorpay) ---------- */
+.test-badge{font-style:normal;font-size:9px;letter-spacing:.1em;background:var(--gold);color:#4a3510;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.success>span.warn{background:var(--clay);box-shadow:0 0 0 12px var(--clay-soft)}
+.pay-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 20px 14px;padding:12px 14px;background:var(--clay-soft);border-radius:10px;color:var(--ink-2);font-size:13px}
+.pay-banner button{border-radius:999px;background:var(--clay)}
+.pay-banner button:hover:not(:disabled){background:#b9542b}
+.pay-state.paid{color:var(--green);font-weight:700}
+.pay-state.failed{color:var(--clay)}
+.cancelled-note{margin:0;padding:14px 20px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px}

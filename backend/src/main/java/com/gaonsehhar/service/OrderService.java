@@ -20,6 +20,9 @@ import com.gaonsehhar.payment.PaymentProcessorFactory;
 import com.gaonsehhar.payment.DigitalPaymentProcessor;
 import com.gaonsehhar.payment.CashOnDeliveryProcessor;
 import com.gaonsehhar.messaging.OrderEventPublisher;
+import com.gaonsehhar.events.OrderPlacedEvent;
+import com.gaonsehhar.revenue.PricingPolicy;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -35,9 +38,11 @@ import static com.gaonsehhar.order.OrderDtos.*;
 public class OrderService implements OrderServiceContract {
  private final OrderRepository orders; private final ProductRepository products; private final PaymentProcessorFactory paymentProcessorFactory;
  private final OrderEventPublisher events;
- public OrderService(OrderRepository orders,ProductRepository products){this(orders,products,new PaymentProcessorFactory(List.of(new DigitalPaymentProcessor(),new CashOnDeliveryProcessor())),null);}
- public OrderService(OrderRepository orders,ProductRepository products,PaymentProcessorFactory paymentProcessorFactory){this(orders,products,paymentProcessorFactory,null);}
- @Autowired public OrderService(OrderRepository orders,ProductRepository products,PaymentProcessorFactory paymentProcessorFactory,OrderEventPublisher events){this.orders=orders;this.products=products;this.paymentProcessorFactory=paymentProcessorFactory;this.events=events;}
+ private final ApplicationEventPublisher appEvents;
+ private final PricingPolicy pricing;
+ public OrderService(OrderRepository orders,ProductRepository products){this(orders,products,new PaymentProcessorFactory(List.of(new DigitalPaymentProcessor(),new CashOnDeliveryProcessor())),null,null,PricingPolicy.defaults());}
+ public OrderService(OrderRepository orders,ProductRepository products,PaymentProcessorFactory paymentProcessorFactory){this(orders,products,paymentProcessorFactory,null,null,PricingPolicy.defaults());}
+ @Autowired public OrderService(OrderRepository orders,ProductRepository products,PaymentProcessorFactory paymentProcessorFactory,OrderEventPublisher events,ApplicationEventPublisher appEvents,PricingPolicy pricing){this.orders=orders;this.products=products;this.paymentProcessorFactory=paymentProcessorFactory;this.events=events;this.appEvents=appEvents;this.pricing=pricing;}
  @Transactional
  public OrderResponse create(CreateOrderRequest request,User buyer) {
    return create(request, buyer, null);
@@ -58,8 +63,11 @@ public class OrderService implements OrderServiceContract {
      product.decrementStock(entry.getValue()); order.addItem(new OrderItem(product,entry.getValue()));
      total=total.add(product.getPrice().multiply(BigDecimal.valueOf(entry.getValue())));
    }
-   order.setTotal(total);
+   var charges=pricing.quote(total);
+   order.applyCharges(charges.subtotal(),charges.deliveryFee(),charges.commissionRate(),charges.commission());
    Order saved=orders.save(order);
+   // Bill generation, bill SMS and low-stock reminders run after this transaction commits.
+   if(appEvents!=null) appEvents.publishEvent(new OrderPlacedEvent(saved.getId(),Map.copyOf(quantities),saved.getPaymentMethod()!=PaymentMethod.RAZORPAY));
    publish(OrderEventPublisher.ORDER_EVENTS_TOPIC,saved,"ORDER_CREATED",Map.of("status",saved.getStatus().name(),"total",saved.getTotal()));
    publish(OrderEventPublisher.NOTIFICATION_EVENTS_TOPIC,saved,"ORDER_NOTIFICATION",
      notificationPayload(saved,"Your order has been placed"));
@@ -96,6 +104,8 @@ public class OrderService implements OrderServiceContract {
  public OrderResponse processPayment(Long orderId, PaymentRequest request, User buyer) {
    Order order = ownedOrder(orderId,buyer);
    if(order.getPaymentStatus()==PaymentStatus.PAID) return toResponse(order);
+   if(order.getPaymentMethod()==PaymentMethod.RAZORPAY)
+     throw new ApiException(HttpStatus.CONFLICT,"Online orders are paid through Razorpay checkout");
    PaymentStatus status=paymentProcessorFactory.process(order.getPaymentMethod(),request.paymentReference());
    order.setPaymentStatus(status);
    Order saved=orders.save(order);
@@ -119,7 +129,7 @@ public class OrderService implements OrderServiceContract {
    return orders.findByIdAndBuyerId(orderId,buyer.getId())
      .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND,"Order not found"));
  }
- private OrderResponse toResponse(Order order){return new OrderResponse(order.getId(),order.getStatus(),order.getPaymentMethod(),order.getPaymentStatus(),order.getTotal(),order.getDeliveryName(),order.getDeliveryPhone(),order.getDeliveryAddress(),order.getItems().stream().map(i -> new ItemResponse(i.getProduct().getId(),i.getProductName(),i.getQuantity(),i.getUnitPrice())).toList());}
+ private OrderResponse toResponse(Order order){return new OrderResponse(order.getId(),order.getStatus(),order.getPaymentMethod(),order.getPaymentStatus(),order.getSubtotal(),order.getDeliveryFee(),order.getTotal(),order.getCreatedAt(),order.getDeliveryName(),order.getDeliveryPhone(),order.getDeliveryAddress(),order.getItems().stream().map(i -> new ItemResponse(i.getProduct().getId(),i.getProductName(),i.getQuantity(),i.getUnitPrice())).toList());}
  private void publish(String topic, Order order, String type, Map<String,Object> payload) {
    if(events!=null) events.publish(topic,order.getId(),type,payload);
  }
