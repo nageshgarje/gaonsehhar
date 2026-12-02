@@ -224,6 +224,24 @@ class MarketplaceApiIntegrationTest {
       .contentType(MediaType.APPLICATION_JSON).content("{\"featured\":false}")).andExpect(status().isForbidden());
   }
 
+  @Test void protectedEndpointsRequireSignInAndOnlinePaymentsAreOffWithoutKeys() throws Exception {
+    mvc.perform(get("/api/v1/products")).andExpect(status().isOk());
+    mvc.perform(get("/api/v1/payments/config")).andExpect(status().isOk()).andExpect(jsonPath("$.razorpayEnabled").value(false));
+    mvc.perform(get("/api/v1/orders")).andExpect(status().is4xxClientError());
+    mvc.perform(get("/api/v1/admin/earnings")).andExpect(status().is4xxClientError());
+    mvc.perform(post("/api/v1/orders/1/razorpay")).andExpect(status().is4xxClientError());
+    // Webhook is public (Razorpay calls it) but refuses to act without a configured secret.
+    mvc.perform(post("/api/v1/payments/razorpay/webhook").contentType(MediaType.APPLICATION_JSON).content("{}"))
+      .andExpect(status().isServiceUnavailable());
+
+    String customerToken=login("customer@gaonsehhar.test", "customer123456");
+    Long productId=products.findAll().get(0).getId();
+    String body="{\"items\":[{\"productId\":"+productId+",\"quantity\":1}],\"deliveryName\":\"Asha\",\"deliveryPhone\":\"9876543210\",\"deliveryAddress\":\"Rampur\",\"paymentMethod\":\"RAZORPAY\"}";
+    mvc.perform(post("/api/v1/orders").header("Authorization","Bearer "+customerToken).contentType(MediaType.APPLICATION_JSON).content(body))
+      .andExpect(status().isServiceUnavailable());
+    org.junit.jupiter.api.Assertions.assertEquals(20, products.findById(productId).orElseThrow().getStock(), "no stock is reserved");
+  }
+
   private String productJson(String name, String description) throws Exception {
     return mapper.writeValueAsString(Map.of("name",name,"description",description,"category","Grains","price",new BigDecimal("100.00"),"stock",10,"unit","kg","village","Rampur"));
   }

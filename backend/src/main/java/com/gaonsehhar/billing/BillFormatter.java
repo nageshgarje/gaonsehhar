@@ -2,7 +2,6 @@ package com.gaonsehhar.billing;
 
 import com.gaonsehhar.billing.BillDtos.BillLine;
 import java.math.BigDecimal;
-import java.text.NumberFormat;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -15,11 +14,22 @@ public final class BillFormatter {
   private static final int MAX_LINES=6;
   private BillFormatter(){}
 
+  /** Indian rupee format with lakh/crore grouping (Rs.1,23,456.50). Shows paise only when present. */
   public static String money(BigDecimal value) {
-    NumberFormat f=NumberFormat.getNumberInstance(Locale.forLanguageTag("en-IN"));
-    f.setMinimumFractionDigits(value.stripTrailingZeros().scale()>0 ? 2 : 0);
-    f.setMaximumFractionDigits(2);
-    return "Rs."+f.format(value);
+    BigDecimal v=value.setScale(2,java.math.RoundingMode.HALF_UP);
+    String sign=v.signum()<0 ? "-" : "";
+    String[] parts=v.abs().toPlainString().split("\\.");
+    String whole=parts[0], paise=parts[1];
+    StringBuilder grouped=new StringBuilder();
+    if(whole.length()>3) {
+      String head=whole.substring(0,whole.length()-3);
+      for(int i=0;i<head.length();i++) {
+        if(i>0 && (head.length()-i)%2==0) grouped.append(',');
+        grouped.append(head.charAt(i));
+      }
+      grouped.append(',').append(whole.substring(whole.length()-3));
+    } else grouped.append(whole);
+    return "Rs."+sign+grouped+("00".equals(paise) ? "" : "."+paise);
   }
 
   public static String sms(String billNumber, Long orderId, Instant issuedAt, String customerName, List<BillLine> lines,

@@ -52,4 +52,36 @@ class BillingUnitTest {
     assertFalse(com.gaonsehhar.payment.razorpay.RazorpaySignatures.validPayment("order_X","pay_Z",sig,"secret"));
     assertFalse(com.gaonsehhar.payment.razorpay.RazorpaySignatures.validPayment("order_X","pay_Y",null,"secret"));
   }
+
+  @org.junit.jupiter.params.ParameterizedTest
+  @org.junit.jupiter.params.provider.CsvSource({"12345", "5123456789", "98765432101", "abc", "''"})
+  void rejectsInvalidMobileNumbers(String raw) {
+    assertNull(PhoneNumbers.normalize(raw));
+    assertEquals(raw, PhoneNumbers.e164(raw), "non-Indian numbers are passed through unchanged");
+  }
+
+  @Test void handlesMissingNumbers() {
+    assertNull(PhoneNumbers.normalize(null));
+    assertNull(new RecipientResolver("").resolve(null));
+  }
+
+  @Test void smsBillShowsFreeDeliveryAndTruncatesLongOrders() {
+    List<BillLine> lines=java.util.stream.IntStream.rangeClosed(1,8)
+      .mapToObj(n -> new BillLine("Item "+n,1,"kg",new BigDecimal("150"),new BigDecimal("150"))).toList();
+    String text=BillFormatter.sms("GSG-1",1L,Instant.parse("2026-12-01T06:30:00Z"),"Asha",lines,BigDecimal.ZERO,new BigDecimal("1200"),"RAZORPAY","PAID");
+    assertTrue(text.contains("Delivery: FREE\n"), text);
+    assertTrue(text.contains("- Item 6 "), text);
+    assertFalse(text.contains("- Item 7 "), text);
+    assertTrue(text.contains("+ 2 more item(s)"), text);
+    assertTrue(text.contains("TOTAL: Rs.1,200 (Paid online, PAID)"), text);
+  }
+
+  @Test void moneyUsesIndianGroupingAndKeepsPaise() {
+    assertEquals("Rs.1,23,456", BillFormatter.money(new BigDecimal("123456")));
+    assertEquals("Rs.96.50", BillFormatter.money(new BigDecimal("96.5")));
+    assertEquals("Rs.40", BillFormatter.money(new BigDecimal("40.00")));
+    assertEquals("Rs.999", BillFormatter.money(new BigDecimal("999")));
+    assertEquals("Rs.1,00,00,000.25", BillFormatter.money(new BigDecimal("10000000.25")));
+    assertEquals("Rs.0", BillFormatter.money(BigDecimal.ZERO));
+  }
 }
