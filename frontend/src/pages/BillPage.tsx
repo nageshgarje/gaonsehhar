@@ -8,7 +8,7 @@ const SMS_LABEL:Record<Bill['sms']['status'],string>={
  PENDING:'Sending bill by SMS…', SENT:'Bill sent by SMS', LOGGED:'SMS provider not configured — bill logged on the server',
  FAILED:'SMS could not be delivered', SKIPPED:'No valid mobile number for SMS',
 }
-const PAYMENT:Record<string,string>={UPI:'UPI',CARD:'Card',COD:'Cash on delivery'}
+const PAYMENT:Record<string,string>={UPI:'UPI',CARD:'Card',COD:'Cash on delivery',RAZORPAY:'Paid online (Razorpay)'}
 const when=(iso?:string)=>iso?new Date(iso).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):''
 
 export default function BillPage(){

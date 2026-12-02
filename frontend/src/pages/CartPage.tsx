@@ -2,14 +2,18 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { placeOrder } from '../api'
 import { normalizeIndianMobile } from '../lib/phone'
-import type { CartItem } from '../types'
+import type { CartItem, PaymentMethod } from '../types'
 import { formatINR, itemKey, lineTotal, packPrice, toOrderLines } from '../lib/packs'
 import { amountToFreeDelivery, deliveryFeeFor, usePricing } from '../lib/pricing'
+import { PaymentCancelled, payWithRazorpay, usePaymentConfig } from '../lib/razorpay'
 
-type PaymentMethod = 'UPI' | 'CARD' | 'COD'
+/** paid: online payment confirmed · unpaid: online order placed but popup closed · cod: pay on delivery */
+type Done = { id:number; payment:'paid'|'unpaid'|'cod' }
 
 export default function CartPage({cart,changeQty,clear}:{cart:CartItem[],changeQty:(key:string,n:number)=>void,clear:()=>void}){
- const [done,setDone]=useState<number|null>(null)
+ const [done,setDone]=useState<Done|null>(null)
+ const payConfig=usePaymentConfig()
+ const online=!!payConfig?.razorpayEnabled
  const [loading,setLoading]=useState(false)
  const [error,setError]=useState('')
  const [payment,setPayment]=useState<PaymentMethod|null>(null)
@@ -47,19 +51,35 @@ export default function CartPage({cart,changeQty,clear}:{cart:CartItem[],changeQ
   setLoading(true);setError('')
   try{
    const order=await placeOrder({items:toOrderLines(cart),deliveryName,deliveryPhone,deliveryAddress,paymentMethod:payment,paymentReference:paymentReference||undefined})
-   clear();setDone(order.id)
+   clear()
+   if(payment!=='RAZORPAY'){setDone({id:order.id,payment:payment==='COD'?'cod':'paid'});return}
+   try{await payWithRazorpay(order.id);setDone({id:order.id,payment:'paid'})}
+   catch(e){setDone({id:order.id,payment:'unpaid'});if(!(e instanceof PaymentCancelled))setError((e as Error).message)}
   }catch(e){setError((e as Error).message)}finally{setLoading(false)}
  }
 
- if(done)return <div className="dashboard success"><span>✓</span><h1>Order placed</h1><p>Your producer-direct order #{done} has been received.<br/>Your bill is being sent to your mobile number by SMS.</p><div className="success-actions"><Link className="primary" to={`/orders/${done}/bill`}>🧾 View bill</Link><Link className="ghost" to="/">Continue shopping</Link></div></div>
+ if(done)return <div className="dashboard success">
+  <span className={done.payment==='unpaid'?'warn':''}>{done.payment==='unpaid'?'!':'✓'}</span>
+  <h1>{done.payment==='unpaid'?'Order placed — payment pending':done.payment==='paid'?'Payment received':'Order placed'}</h1>
+  <p>{done.payment==='unpaid'
+   ?<>Order #{done.id} is reserved for 30 minutes. Complete the payment from My orders, or it will be cancelled automatically.</>
+   :<>Your producer-direct order #{done.id} has been received.<br/>Your bill is being sent to your mobile number by SMS.</>}</p>
+  {error&&<p className="error">{error}</p>}
+  <div className="success-actions">{done.payment==='unpaid'
+   ?<><Link className="primary" to="/orders">Pay now from My orders</Link><Link className="ghost" to="/">Continue shopping</Link></>
+   :<><Link className="primary" to={`/orders/${done.id}/bill`}>🧾 View bill</Link><Link className="ghost" to="/">Continue shopping</Link></>}</div>
+ </div>
  return <div className="dashboard"><span className="eyebrow">Checkout</span><h1>Your basket</h1>{!cart.length?<div className="empty"><span>🧺</span><p>Your basket is empty.</p><a className="primary" href="/">Browse village produce</a></div>:<div className="cart-layout">
   <div className="cart-list">{cart.map(i=>{const key=itemKey(i);return <article key={key}><div className="cart-thumb">{i.product.imageUrl?<img src={i.product.imageUrl} alt={i.product.name}/>: '🌾'}</div><div className="cart-info"><strong>{i.product.name}</strong><small>{i.product.sellerName} · {i.product.village}</small><span className="pack-chip">{i.packKg?`${i.packKg} kg pack · ${formatINR(packPrice(i.product.price,i.packKg))}`:`${formatINR(i.product.price)} / ${i.product.unit}`}</span></div><div className="qty"><button aria-label="Decrease" onClick={()=>changeQty(key,i.quantity-1)}>−</button><span>{i.quantity}</span><button aria-label="Increase" disabled={(i.packKg??1)*(i.quantity+1)>i.product.stock} onClick={()=>changeQty(key,i.quantity+1)}>+</button></div><b>{formatINR(lineTotal(i))}</b><button className="remove-line" aria-label={`Remove ${i.product.name}`} onClick={()=>changeQty(key,0)}>✕</button></article>})}{totalKg>0&&<p className="cart-weight">Total weight of bulk packs: <b>{totalKg} kg</b></p>}</div>
   {!checkout?
    <aside className="summary checkout-payment">
     <h3>Select payment method</h3>
     <div className="payment-methods">
-     <button type="button" className={payment==='UPI'?'active':''} onClick={()=>selectPayment('UPI')}><b>UPI</b><span>Pay instantly using UPI ID</span></button>
-     <button type="button" className={payment==='CARD'?'active':''} onClick={()=>selectPayment('CARD')}><b>Card</b><span>Credit or debit card</span></button>
+     {online&&<button type="button" className={payment==='RAZORPAY'?'active':''} onClick={()=>selectPayment('RAZORPAY')}><b>Pay online {payConfig?.testMode&&<em className="test-badge">TEST MODE</em>}</b><span>UPI, cards, netbanking & wallets — secured by Razorpay</span></button>}
+     {payConfig&&!online&&<>
+      <button type="button" className={payment==='UPI'?'active':''} onClick={()=>selectPayment('UPI')}><b>UPI <em className="test-badge">DEMO</em></b><span>No money is collected — set up Razorpay for real payments</span></button>
+      <button type="button" className={payment==='CARD'?'active':''} onClick={()=>selectPayment('CARD')}><b>Card <em className="test-badge">DEMO</em></b><span>No money is collected — set up Razorpay for real payments</span></button>
+     </>}
      <button type="button" className={payment==='COD'?'active':''} onClick={()=>selectPayment('COD')}><b>Cash on delivery</b><span>Pay when your order arrives</span></button>
     </div>
     {charges}
@@ -73,10 +93,10 @@ export default function CartPage({cart,changeQty,clear}:{cart:CartItem[],changeQ
     <label>Delivery address<textarea value={deliveryAddress} onChange={e=>setDeliveryAddress(e.target.value)}/></label>
     {payment==='UPI'&&<label>UPI ID<input placeholder="name@upi" value={paymentReference} onChange={e=>setPaymentReference(e.target.value)}/></label>}
     {payment==='CARD'&&<label>Card reference (demo)<input placeholder="Last 4 digits" maxLength={4} value={paymentReference} onChange={e=>setPaymentReference(e.target.value.replace(/\D/g,''))}/></label>}
-    <div className="checkout-method">Selected payment: <b>{payment==='COD'?'Cash on delivery':payment}</b></div>
+    <div className="checkout-method">Selected payment: <b>{payment==='COD'?'Cash on delivery':payment==='RAZORPAY'?'Pay online (Razorpay)':payment}</b></div>
     {charges}
     <p className="total"><span>Total</span><b>{formatINR(total)}</b></p>
-    <button type="button" className="checkout-action" disabled={loading} onClick={place}>{loading?'Processing…':'Place order'}</button>
+    <button type="button" className="checkout-action" disabled={loading} onClick={place}>{loading?'Processing…':payment==='RAZORPAY'?`Pay ${formatINR(total)}`:'Place order'}</button>
     {error&&<small className="error">{error}</small>}
    </aside>
   }

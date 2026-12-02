@@ -10,7 +10,7 @@ public class OrderDtos {
  public record CreateOrderRequest(@NotEmpty @Valid List<OrderLine> items,@NotBlank String deliveryName,@NotBlank @Pattern(regexp="^(\\+?91[- ]?)?0?[6-9]\\d{9}$",message="Enter a valid 10-digit Indian mobile number") String deliveryPhone,@NotBlank String deliveryAddress,@NotNull PaymentMethod paymentMethod,String paymentReference){
   @AssertTrue(message="Payment reference is required for UPI and CARD")
   public boolean isPaymentValid(){
-   if(paymentMethod==PaymentMethod.COD) return true;
+   if(paymentMethod==PaymentMethod.COD || paymentMethod==PaymentMethod.RAZORPAY) return true;
    if(paymentReference==null || paymentReference.isBlank()) return false;
    if(paymentMethod==PaymentMethod.CARD) return paymentReference.matches("\\d{4}");
    return paymentReference.matches("[^\\s@]+@[^\\s@]+");

@@ -43,4 +43,13 @@ class BillingUnitTest {
     assertFalse(LowStockAlertService.crossedBelow(19, 15, 20));
     assertFalse(LowStockAlertService.crossedBelow(30, 20, 20));
   }
+
+  @Test void razorpaySignatureMatchesDocumentedHmac() {
+    // HMAC-SHA256("order_X|pay_Y", "secret") — independently computed with openssl.
+    String sig=com.gaonsehhar.payment.razorpay.RazorpaySignatures.hmacSha256Hex("order_X|pay_Y","secret");
+    assertEquals("bff0253d929e5412fff37172ea2b01ce8c27545979cf78d688763d7eb9307cef", sig);
+    assertTrue(com.gaonsehhar.payment.razorpay.RazorpaySignatures.validPayment("order_X","pay_Y",sig,"secret"));
+    assertFalse(com.gaonsehhar.payment.razorpay.RazorpaySignatures.validPayment("order_X","pay_Z",sig,"secret"));
+    assertFalse(com.gaonsehhar.payment.razorpay.RazorpaySignatures.validPayment("order_X","pay_Y",null,"secret"));
+  }
 }

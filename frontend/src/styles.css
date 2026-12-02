@@ -400,3 +400,13 @@ footer{background:#1d3324;color:#c4d0c5;margin-top:20px}
  .welcome{flex-direction:column;gap:12px}
  .admin-products article{grid-template-columns:1fr auto;row-gap:8px}
 }
+
+/* ---------- Online payments (Razorpay) ---------- */
+.test-badge{font-style:normal;font-size:9px;letter-spacing:.1em;background:var(--gold);color:#4a3510;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.success>span.warn{background:var(--clay);box-shadow:0 0 0 12px var(--clay-soft)}
+.pay-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 20px 14px;padding:12px 14px;background:var(--clay-soft);border-radius:10px;color:var(--ink-2);font-size:13px}
+.pay-banner button{border-radius:999px;background:var(--clay)}
+.pay-banner button:hover:not(:disabled){background:#b9542b}
+.pay-state.paid{color:var(--green);font-weight:700}
+.pay-state.failed{color:var(--clay)}
+.cancelled-note{margin:0;padding:14px 20px;border-top:1px solid var(--line);color:var(--ink-3);font-size:13px}

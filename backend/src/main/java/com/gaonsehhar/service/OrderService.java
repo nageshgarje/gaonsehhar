@@ -67,7 +67,7 @@ public class OrderService implements OrderServiceContract {
    order.applyCharges(charges.subtotal(),charges.deliveryFee(),charges.commissionRate(),charges.commission());
    Order saved=orders.save(order);
    // Bill generation, bill SMS and low-stock reminders run after this transaction commits.
-   if(appEvents!=null) appEvents.publishEvent(new OrderPlacedEvent(saved.getId(),Map.copyOf(quantities)));
+   if(appEvents!=null) appEvents.publishEvent(new OrderPlacedEvent(saved.getId(),Map.copyOf(quantities),saved.getPaymentMethod()!=PaymentMethod.RAZORPAY));
    publish(OrderEventPublisher.ORDER_EVENTS_TOPIC,saved,"ORDER_CREATED",Map.of("status",saved.getStatus().name(),"total",saved.getTotal()));
    publish(OrderEventPublisher.NOTIFICATION_EVENTS_TOPIC,saved,"ORDER_NOTIFICATION",
      notificationPayload(saved,"Your order has been placed"));
@@ -104,6 +104,8 @@ public class OrderService implements OrderServiceContract {
  public OrderResponse processPayment(Long orderId, PaymentRequest request, User buyer) {
    Order order = ownedOrder(orderId,buyer);
    if(order.getPaymentStatus()==PaymentStatus.PAID) return toResponse(order);
+   if(order.getPaymentMethod()==PaymentMethod.RAZORPAY)
+     throw new ApiException(HttpStatus.CONFLICT,"Online orders are paid through Razorpay checkout");
    PaymentStatus status=paymentProcessorFactory.process(order.getPaymentMethod(),request.paymentReference());
    order.setPaymentStatus(status);
    Order saved=orders.save(order);

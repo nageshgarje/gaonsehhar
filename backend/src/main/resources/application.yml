@@ -53,6 +53,17 @@ app:
       access-token: ${WHATSAPP_ACCESS_TOKEN:}
       phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
       api-version: ${WHATSAPP_API_VERSION:v22.0}
+  payments:
+    # Demo UPI/card payments mark orders paid without collecting money; turned off automatically when Razorpay keys are set.
+    demo-methods-enabled: ${PAYMENT_DEMO_METHODS_ENABLED:true}
+    razorpay:
+      # Razorpay Dashboard -> Account & Settings -> API Keys (use rzp_test_ keys while testing).
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      # Dashboard -> Webhooks: URL <your-api>/api/v1/payments/razorpay/webhook, events payment.captured + order.paid
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+      # Unpaid online orders are cancelled (and stock restored) after this many minutes.
+      unpaid-expiry-minutes: ${RAZORPAY_UNPAID_EXPIRY_MINUTES:30}
   revenue:
     # Share of each sale the marketplace keeps (deducted from the seller's payout).
     commission-percent: ${COMMISSION_PERCENT:5}

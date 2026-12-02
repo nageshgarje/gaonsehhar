@@ -10,7 +10,18 @@ import com.gaonsehhar.order.OrderItem;
 
 import com.gaonsehhar.order.Order;
 
-public interface OrderRepository extends JpaRepository<Order,Long> { 
+public interface OrderRepository extends JpaRepository<Order,Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from Order o where o.id = :id")
+    Optional<Order> findByIdForUpdate(@Param("id") Long id);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from Order o where o.razorpayOrderId = :razorpayOrderId")
+    Optional<Order> findByRazorpayOrderIdForUpdate(@Param("razorpayOrderId") String razorpayOrderId);
+
+    @Query("select o.id from Order o where o.paymentMethod = com.gaonsehhar.order.PaymentMethod.RAZORPAY and o.paymentStatus = com.gaonsehhar.order.PaymentStatus.PENDING and o.status = com.gaonsehhar.order.OrderStatus.PLACED and o.createdAt < :before")
+    List<Long> findUnpaidOnlineOrderIds(@Param("before") Instant before);
+
     
     List<Order> findByBuyerIdOrderByCreatedAtDesc(Long buyerId); 
     Optional<Order> findByIdempotencyKey(String idempotencyKey);

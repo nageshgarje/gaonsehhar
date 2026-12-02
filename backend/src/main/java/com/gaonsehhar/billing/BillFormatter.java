@@ -34,7 +34,7 @@ public final class BillFormatter {
     if(lines.size()>MAX_LINES) text.append("+ ").append(lines.size()-MAX_LINES).append(" more item(s)\n");
     if(deliveryFee!=null) text.append("Delivery: ").append(deliveryFee.signum()==0 ? "FREE" : money(deliveryFee)).append('\n');
     return text.append("TOTAL: ").append(money(total)).append(" (")
-      .append("COD".equals(paymentMethod) ? "Cash on delivery" : paymentMethod).append(", ").append(paymentStatus).append(")\n")
+      .append("COD".equals(paymentMethod) ? "Cash on delivery" : "RAZORPAY".equals(paymentMethod) ? "Paid online" : paymentMethod).append(", ").append(paymentStatus).append(")\n")
       .append("Thank you for buying village-direct!").toString();
   }
 }

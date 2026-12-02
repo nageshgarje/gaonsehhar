@@ -24,6 +24,9 @@ public class Order {
  @Column(name="platform_commission",nullable=false) private BigDecimal platformCommission=BigDecimal.ZERO;
  @Column(name="created_at",nullable=false,updatable=false) private Instant createdAt=Instant.now();
  @Version @Column(nullable=false) private long version;
+ @Column(name="razorpay_order_id",length=40,unique=true) private String razorpayOrderId;
+ @Column(name="razorpay_payment_id",length=40) private String razorpayPaymentId;
+ @Column(name="paid_at") private Instant paidAt;
  @Column(name="idempotency_key", length=100, unique=true) private String idempotencyKey;
  @OneToMany(mappedBy="order",cascade=CascadeType.ALL,orphanRemoval=true) private List<OrderItem> items=new ArrayList<>();
  protected Order(){}
@@ -35,6 +38,18 @@ public class Order {
    this.subtotal=subtotal; this.deliveryFee=deliveryFee; this.total=subtotal.add(deliveryFee); this.commissionRate=commissionRate; this.platformCommission=platformCommission;
  }
  public BigDecimal getSubtotal(){return subtotal;} public BigDecimal getDeliveryFee(){return deliveryFee;} public BigDecimal getCommissionRate(){return commissionRate;} public BigDecimal getPlatformCommission(){return platformCommission;}
+ public String getRazorpayOrderId(){return razorpayOrderId;} public String getRazorpayPaymentId(){return razorpayPaymentId;} public Instant getPaidAt(){return paidAt;}
+ public void attachRazorpayOrder(String razorpayOrderId){this.razorpayOrderId=razorpayOrderId;}
+ /** Idempotent: returns false when the order was already marked paid. */
+ public boolean markPaidOnline(String paymentId){
+   if(paymentStatus==PaymentStatus.PAID) return false;
+   this.paymentStatus=PaymentStatus.PAID; this.razorpayPaymentId=paymentId; this.paidAt=Instant.now(); return true;
+ }
+ /** Cancels an order that was never paid for and puts its stock back. */
+ public void expireUnpaid(){
+   for(OrderItem item:items) item.getProduct().restoreStock(item.getQuantity());
+   this.status=OrderStatus.CANCELLED; this.paymentStatus=PaymentStatus.FAILED;
+ }
  public String getIdempotencyKey(){return idempotencyKey;}
  public void setIdempotencyKey(String idempotencyKey){this.idempotencyKey=idempotencyKey;}
  public void updateStatus(OrderStatus status){this.status=status;}
